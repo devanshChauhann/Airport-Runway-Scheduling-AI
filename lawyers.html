@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Browse Lawyers – LexAI{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="breadcrumb">
+    <a href="{{ url_for('index') }}">Home</a><span>›</span> Lawyers
+  </div>
+  <h1>Find Your <span>Lawyer</span></h1>
+  <p>{{ lawyers|length }} verified legal professionals available</p>
+</div>
+
+<section class="section-sm">
+  <div class="container">
+
+  
+    <form method="GET" class="filter-bar">
+      <div class="filter-item">
+        <label>Search by Name</label>
+        <input type="text" name="search" class="form-control" placeholder="e.g. Sharma, Mehta…" value="{{ search }}"/>
+      </div>
+      <div class="filter-item">
+        <label>Practice Area</label>
+        <select name="specialization" class="form-control auto-submit">
+          <option value="">All Practice Areas</option>
+          {% for spec in specializations %}
+          <option value="{{ spec }}" {% if current_spec == spec %}selected{% endif %}>{{ spec }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-gold"><i class="fas fa-search"></i> Search</button>
+        <a href="{{ url_for('lawyers') }}" class="btn btn-outline"><i class="fas fa-times"></i> Clear</a>
+      </div>
+    </form>
+
+    {% if lawyers %}
+    <div class="grid-3 stagger">
+      {% for l in lawyers %}
+      <div class="card lawyer-card">
+        <div class="lawyer-card-header">
+          <div class="lawyer-avatar">{{ l.name.split()[1][0] if l.name.split()|length > 1 else l.name[0] }}</div>
+          <div class="lawyer-card-info">
+            <div class="lawyer-name">{{ l.name }}</div>
+            <span class="lawyer-spec">{{ l.specialization }}</span>
+          </div>
+        </div>
+        <div class="lawyer-card-body">
+          <div style="display:flex;align-items:center;gap:4px;margin-bottom:0.75rem;">
+            {% for i in range(l.rating|int) %}
+            <i class="fas fa-star" style="color:var(--gold);font-size:0.85rem;"></i>
+            {% endfor %}
+            {% if l.rating % 1 >= 0.5 %}
+            <i class="fas fa-star-half-alt" style="color:var(--gold);font-size:0.85rem;"></i>
+            {% endif %}
+            <span style="font-size:0.82rem;color:var(--gray-600);margin-left:4px;">{{ l.rating }}/5.0</span>
+          </div>
+          <div class="lawyer-metrics">
+            <div class="metric">
+              <div class="metric-val">{{ l.win_rate }}%</div>
+              <div class="metric-key">Win Rate</div>
+            </div>
+            <div class="metric">
+              <div class="metric-val">{{ l.experience }}yr</div>
+              <div class="metric-key">Experience</div>
+            </div>
+            <div class="metric">
+              <div class="metric-val">{{ l.cases_handled }}</div>
+              <div class="metric-key">Cases</div>
+            </div>
+            <div class="metric">
+              <div class="metric-val gold">₹{{ "{:,}".format(l.fees) }}</div>
+              <div class="metric-key">Per Hour</div>
+            </div>
+          </div>
+          <div style="margin-top:0.75rem;font-size:0.82rem;color:var(--gray-600);">
+            <span class="avail-dot"></span>Available
+            &nbsp;&nbsp;
+            <i class="fas fa-map-marker-alt" style="color:var(--gold);"></i> {{ l.location }}
+          </div>
+        </div>
+        <div class="lawyer-card-footer">
+          <a href="{{ url_for('lawyer_detail', lawyer_id=l.id) }}" class="btn btn-navy btn-sm" style="flex:1;justify-content:center;">
+            <i class="fas fa-user"></i> Profile
+          </a>
+          {% if current_user.is_authenticated %}
+          <a href="{{ url_for('recommend') }}" class="btn btn-gold btn-sm" style="flex:1;justify-content:center;">
+            <i class="fas fa-search"></i> Match
+          </a>
+          {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm" style="flex:1;justify-content:center;">
+            <i class="fas fa-lock"></i> Login
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon"><i class="fas fa-search"></i></div>
+      <h3>No Lawyers Found</h3>
+      <p>Try adjusting your search or filter criteria.</p>
+      <a href="{{ url_for('lawyers') }}" class="btn btn-gold">Clear Filters</a>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

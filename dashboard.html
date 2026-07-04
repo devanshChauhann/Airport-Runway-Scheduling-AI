@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – LexAI{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="breadcrumb">
+    <a href="{{ url_for('index') }}">Home</a>
+    <span>›</span> Dashboard
+  </div>
+  <h1>My <span>Dashboard</span></h1>
+  <p>Welcome back, {{ current_user.username }} — here's your case overview</p>
+</div>
+
+<section class="section-sm">
+  <div class="container">
+
+    
+    <div class="dash-stats">
+      <div class="dash-stat-card fade-in">
+        <div class="dash-stat-icon icon-gold"><i class="fas fa-folder-open"></i></div>
+        <div>
+          <div class="dash-stat-num">{{ total_cases }}</div>
+          <div class="dash-stat-label">Total Cases</div>
+        </div>
+      </div>
+      <div class="dash-stat-card fade-in">
+        <div class="dash-stat-icon icon-navy"><i class="fas fa-clock"></i></div>
+        <div>
+          <div class="dash-stat-num">{{ pending_cases }}</div>
+          <div class="dash-stat-label">Pending Cases</div>
+        </div>
+      </div>
+      <div class="dash-stat-card fade-in">
+        <div class="dash-stat-icon icon-green"><i class="fas fa-check-circle"></i></div>
+        <div>
+          <div class="dash-stat-num">{{ resolved_cases }}</div>
+          <div class="dash-stat-label">Resolved Cases</div>
+        </div>
+      </div>
+    </div>
+
+   
+    <div class="grid-2" style="margin-bottom:2.5rem;">
+      <a href="{{ url_for('recommend') }}" class="card" style="padding:2rem;display:flex;align-items:center;gap:1.25rem;text-decoration:none;border-left:4px solid var(--gold);">
+        <div style="width:52px;height:52px;border-radius:var(--radius-md);background:var(--gold-pale);display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--gold);flex-shrink:0;">
+          <i class="fas fa-search"></i>
+        </div>
+        <div>
+          <h3 style="font-family:var(--font-serif);color:var(--navy);margin-bottom:0.2rem;">New Recommendation</h3>
+          <p style="font-size:0.85rem;color:var(--gray-600);">Describe your case and get AI-powered lawyer matches</p>
+        </div>
+        <i class="fas fa-arrow-right" style="margin-left:auto;color:var(--gray-400);"></i>
+      </a>
+      <a href="{{ url_for('lawyers') }}" class="card" style="padding:2rem;display:flex;align-items:center;gap:1.25rem;text-decoration:none;border-left:4px solid var(--navy);">
+        <div style="width:52px;height:52px;border-radius:var(--radius-md);background:rgba(10,22,40,0.08);display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--navy);flex-shrink:0;">
+          <i class="fas fa-users"></i>
+        </div>
+        <div>
+          <h3 style="font-family:var(--font-serif);color:var(--navy);margin-bottom:0.2rem;">Browse Lawyers</h3>
+          <p style="font-size:0.85rem;color:var(--gray-600);">Explore all verified lawyers by specialisation</p>
+        </div>
+        <i class="fas fa-arrow-right" style="margin-left:auto;color:var(--gray-400);"></i>
+      </a>
+    </div>
+
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <h3><i class="fas fa-folder" style="color:var(--gold);margin-right:0.5rem;"></i> My Cases</h3>
+        <span>{{ total_cases }} case{% if total_cases != 1 %}s{% endif %} total</span>
+      </div>
+      {% if recent_cases %}
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Case Type</th>
+            <th>Description</th>
+            <th>Budget</th>
+            <th>Location</th>
+            <th>Urgency</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for case in recent_cases %}
+          <tr>
+            <td style="color:var(--gray-400);font-size:0.82rem;">{{ case.id }}</td>
+            <td>
+              <span class="case-chip">
+                <i class="fas fa-gavel"></i> {{ case.case_type }}
+              </span>
+            </td>
+            <td style="max-width:220px;">
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:200px;" title="{{ case.description }}">
+                {{ case.description[:60] }}{% if case.description|length > 60 %}…{% endif %}
+              </span>
+            </td>
+            <td>₹{{ "{:,}".format(case.budget) }}/hr</td>
+            <td>{{ case.location_pref }}</td>
+            <td>
+              {% if case.urgency == 'urgent' %}
+              <span class="tag tag-error">Urgent</span>
+              {% else %}
+              <span class="tag tag-navy">Normal</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if case.status == 'pending' %}
+              <span class="tag tag-gold">Pending</span>
+              {% else %}
+              <span class="tag tag-success">Resolved</span>
+              {% endif %}
+            </td>
+            <td style="color:var(--gray-400);font-size:0.82rem;">{{ case.created_at.strftime('%d %b %Y') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon"><i class="fas fa-folder-open"></i></div>
+        <h3>No Cases Yet</h3>
+        <p>You haven't submitted any cases. Get started with a recommendation.</p>
+        <a href="{{ url_for('recommend') }}" class="btn btn-gold">
+          <i class="fas fa-plus"></i> Get First Recommendation
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}

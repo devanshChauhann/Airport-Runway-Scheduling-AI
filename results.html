@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Recommendation Results – LexAI{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="breadcrumb">
+    <a href="{{ url_for('index') }}">Home</a><span>›</span>
+    <a href="{{ url_for('recommend') }}">Recommend</a><span>›</span>
+    Results
+  </div>
+  <h1>Your <span>Top Matches</span></h1>
+  <p>AI-ranked lawyers for your {{ case_type }} case · Budget ₹{{ "{:,}".format(budget) }}/hr</p>
+</div>
+
+<section class="section-sm">
+  <div class="container-sm">
+
+    
+    <div style="background:linear-gradient(135deg,var(--navy),var(--navy-light));border-radius:var(--radius-lg);padding:1.5rem 2rem;margin-bottom:2rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;border-bottom:3px solid var(--gold);">
+      <div style="font-size:2rem;color:var(--gold);"><i class="fas fa-robot"></i></div>
+      <div style="flex:1;">
+        <h2 style="font-family:var(--font-serif);color:var(--white);font-size:1.2rem;margin-bottom:0.2rem;">
+          Analysis Complete — {{ results|length }} lawyers matched
+        </h2>
+        <p style="color:rgba(255,255,255,0.65);font-size:0.85rem;">
+          Case #{{ case.id }} &nbsp;·&nbsp; {{ case_type }} &nbsp;·&nbsp; {{ case.location_pref }} &nbsp;·&nbsp; Submitted {{ case.created_at.strftime('%d %b %Y, %H:%M') }}
+        </p>
+      </div>
+      <a href="{{ url_for('recommend') }}" class="btn btn-gold btn-sm">
+        <i class="fas fa-redo"></i> New Search
+      </a>
+    </div>
+
+  
+    {% if results %}
+    <div style="display:flex;flex-direction:column;gap:1.25rem;" class="stagger">
+      {% for item in results %}
+      {% set l = item.lawyer %}
+      {% set score = item.score %}
+      <div class="result-card">
+      
+        <div class="result-rank">
+          <div class="rank-num">#{{ loop.index }}</div>
+          <div class="rank-label">Match</div>
+        </div>
+
+        <div class="result-body">
+          <div class="result-avatar">
+            {{ l.name.split()[1][0] if l.name.split()|length > 1 else l.name[0] }}
+          </div>
+
+          <div class="result-info">
+            <h3>{{ l.name }}</h3>
+            <span class="tag tag-gold" style="margin:0.3rem 0;display:inline-block;">{{ l.specialization }}</span>
+            <div style="font-size:0.8rem;color:var(--gray-600);margin-top:0.25rem;">
+              <i class="fas fa-map-marker-alt" style="color:var(--gold);"></i> {{ l.location }}
+              &nbsp;&nbsp;
+              <i class="fas fa-graduation-cap" style="color:var(--gold);"></i> {{ l.experience }} yrs
+              &nbsp;&nbsp;
+              <span class="avail-dot"></span> Available
+            </div>
+            <div style="display:flex;align-items:center;gap:3px;margin-top:0.4rem;">
+              {% for i in range(l.rating|int) %}<i class="fas fa-star" style="color:var(--gold);font-size:0.78rem;"></i>{% endfor %}
+              <span style="font-size:0.8rem;color:var(--gray-600);margin-left:4px;">{{ l.rating }}/5</span>
+            </div>
+          </div>
+
+          <div class="result-metrics">
+            <div class="result-metric" style="text-align:center;padding:0.5rem 0.75rem;background:var(--gray-100);border-radius:var(--radius-sm);">
+              <div class="result-metric-val">{{ l.win_rate }}%</div>
+              <div class="result-metric-key">Win Rate</div>
+            </div>
+            <div class="result-metric" style="text-align:center;padding:0.5rem 0.75rem;background:var(--gray-100);border-radius:var(--radius-sm);">
+              <div class="result-metric-val">{{ l.cases_handled }}</div>
+              <div class="result-metric-key">Cases</div>
+            </div>
+            <div class="result-metric" style="text-align:center;padding:0.5rem 0.75rem;background:var(--gray-100);border-radius:var(--radius-sm);">
+              <div class="result-metric-val" style="color:{% if l.fees <= budget %}var(--success){% else %}var(--error){% endif %};">
+                ₹{{ "{:,}".format(l.fees) }}
+              </div>
+              <div class="result-metric-key">Per Hour</div>
+            </div>
+          </div>
+
+        
+          <div class="result-score">
+            <div class="score-num">{{ score|int }}</div>
+            <div class="score-label">AI Score</div>
+          </div>
+
+        
+          <div style="display:flex;flex-direction:column;gap:0.5rem;">
+            <a href="{{ url_for('lawyer_detail', lawyer_id=l.id) }}" class="btn btn-navy btn-sm">
+              <i class="fas fa-user"></i> Profile
+            </a>
+            <a href="mailto:{{ l.email }}" class="btn btn-gold btn-sm">
+              <i class="fas fa-envelope"></i> Contact
+            </a>
+          </div>
+        </div>
+
+        {% if loop.index == 1 %}
+        <div style="background:var(--gold);padding:0.3rem 0.75rem;font-size:0.72rem;font-weight:700;color:var(--navy);letter-spacing:0.06em;text-transform:uppercase;display:flex;align-items:center;gap:0.3rem;writing-mode:vertical-rl;flex-shrink:0;">
+          <i class="fas fa-trophy"></i> Best
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <div style="margin-top:2.5rem;text-align:center;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <a href="{{ url_for('recommend') }}" class="btn btn-gold btn-lg">
+        <i class="fas fa-redo"></i> Search Again
+      </a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline btn-lg">
+        <i class="fas fa-tachometer-alt"></i> My Dashboard
+      </a>
+      <a href="{{ url_for('lawyers') }}" class="btn btn-navy btn-lg">
+        <i class="fas fa-users"></i> All Lawyers
+      </a>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon"><i class="fas fa-exclamation-triangle"></i></div>
+      <h3>No Matches Found</h3>
+      <p>We couldn't find lawyers matching your exact criteria. Try adjusting your budget or location preference.</p>
+      <a href="{{ url_for('recommend') }}" class="btn btn-gold">Try Again</a>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

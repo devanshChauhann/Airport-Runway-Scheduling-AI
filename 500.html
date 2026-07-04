@@ -1,0 +1,13 @@
+<!-- templates/500.html -->
+{% extends "base.html" %}
+
+{% block title %}Server Error{% endblock %}
+
+{% block content %}
+<div class="container" style="text-align: center; padding: 4rem 2rem;">
+    <i class="fas fa-exclamation-triangle" style="font-size: 5rem; color: var(--error);"></i>
+    <h1 style="margin-top: 1rem;">500 - Server Error</h1>
+    <p>Something went wrong on our end. Please try again later.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Go Home</a>
+</div>
+{% endblock %}

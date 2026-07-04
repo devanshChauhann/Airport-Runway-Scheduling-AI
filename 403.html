@@ -1,0 +1,13 @@
+<!-- templates/403.html -->
+{% extends "base.html" %}
+
+{% block title %}Access Denied{% endblock %}
+
+{% block content %}
+<div class="container" style="text-align: center; padding: 4rem 2rem;">
+    <i class="fas fa-lock" style="font-size: 5rem; color: var(--warning);"></i>
+    <h1 style="margin-top: 1rem;">403 - Access Denied</h1>
+    <p>You don't have permission to access this page.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Go Home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}{{ lawyer.name }} – LexAI{% endblock %}
+{% block content %}
+
+<div class="detail-header">
+  <div class="detail-inner">
+    <div class="detail-avatar">
+      {{ lawyer.name.split()[1][0] if lawyer.name.split()|length > 1 else lawyer.name[0] }}
+    </div>
+    <div class="detail-info" style="flex:1;">
+      <div style="display:inline-flex;align-items:center;gap:0.5rem;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.35);padding:0.25rem 0.85rem;border-radius:99px;margin-bottom:0.75rem;font-size:0.78rem;color:var(--gold-light);font-weight:600;letter-spacing:0.06em;text-transform:uppercase;">
+        <span class="avail-dot"></span> Available for Consultation
+      </div>
+      <h1>{{ lawyer.name }}</h1>
+      <span class="tag tag-gold" style="margin-top:0.3rem;">{{ lawyer.specialization }}</span>
+      <div class="detail-meta">
+        <div class="detail-meta-item"><i class="fas fa-map-marker-alt"></i> {{ lawyer.location }}</div>
+        <div class="detail-meta-item"><i class="fas fa-briefcase"></i> {{ lawyer.experience }} Years Experience</div>
+        <div class="detail-meta-item"><i class="fas fa-gavel"></i> {{ lawyer.cases_handled }} Cases Handled</div>
+        <div class="detail-meta-item"><i class="fas fa-graduation-cap"></i> {{ lawyer.education }}</div>
+      </div>
+    </div>
+    <div style="text-align:center;background:rgba(255,255,255,0.08);border:1px solid rgba(201,168,76,0.25);border-radius:var(--radius-lg);padding:1.5rem 2rem;backdrop-filter:blur(6px);">
+      <div style="font-family:var(--font-serif);font-size:3rem;color:var(--gold);font-weight:700;">{{ lawyer.rating }}</div>
+      <div style="color:rgba(255,255,255,0.6);font-size:0.8rem;margin-bottom:0.5rem;">Overall Rating</div>
+      <div>{% for i in range(lawyer.rating|int) %}<i class="fas fa-star" style="color:var(--gold);"></i>{% endfor %}</div>
+      <div style="color:rgba(255,255,255,0.5);font-size:0.78rem;margin-top:0.4rem;">{{ feedbacks|length }} reviews</div>
+    </div>
+  </div>
+</div>
+
+<div class="detail-body">
+  <div class="detail-grid">
+
+    <div>
+      <div class="info-card">
+        <div class="info-card-header">
+          <i class="fas fa-user-tie"></i>
+          <h3>About</h3>
+        </div>
+        <div class="info-card-body">
+          <p style="color:var(--gray-700);line-height:1.75;font-size:0.95rem;">{{ lawyer.bio }}</p>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-card-header">
+          <i class="fas fa-chart-bar"></i>
+          <h3>Performance Metrics</h3>
+        </div>
+        <div class="info-card-body">
+          <div class="metric-grid" style="margin-bottom:1.25rem;">
+            <div class="metric-box">
+              <div class="metric-box-val gold">{{ lawyer.win_rate }}%</div>
+              <div class="metric-box-key">Win Rate</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-box-val">{{ lawyer.experience }} yrs</div>
+              <div class="metric-box-key">Experience</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-box-val">{{ lawyer.cases_handled }}</div>
+              <div class="metric-box-key">Cases Handled</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-box-val gold">₹{{ "{:,}".format(lawyer.fees) }}</div>
+              <div class="metric-box-key">Per Hour</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:0.75rem;">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--gray-600);margin-bottom:0.3rem;">
+              <span>Win Rate</span><span>{{ lawyer.win_rate }}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" data-pct="{{ lawyer.win_rate }}" style="width:0;transition:width 1s ease;"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--gray-600);margin-bottom:0.3rem;">
+              <span>Client Rating</span><span>{{ lawyer.rating }}/5.0</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" data-pct="{{ (lawyer.rating/5*100)|int }}" style="width:0;transition:width 1s ease 0.2s;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-card-header">
+          <i class="fas fa-comments"></i>
+          <h3>Client Reviews</h3>
+        </div>
+        <div class="info-card-body">
+          {% if feedbacks %}
+          {% for fb in feedbacks %}
+          <div class="feedback-card">
+            <div class="feedback-header">
+              <div class="feedback-author">
+                <i class="fas fa-user-circle" style="color:var(--gold);"></i>
+                Client #{{ fb.user_id }}
+              </div>
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <div>{% for i in range(fb.rating) %}<i class="fas fa-star" style="color:var(--gold);font-size:0.78rem;"></i>{% endfor %}</div>
+                <div class="feedback-date">{{ fb.created_at.strftime('%d %b %Y') }}</div>
+              </div>
+            </div>
+            {% if fb.comment %}
+            <div class="feedback-text">{{ fb.comment }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+          {% else %}
+          <div style="text-align:center;padding:2rem;color:var(--gray-400);">
+            <i class="fas fa-comments" style="font-size:2rem;margin-bottom:0.5rem;display:block;"></i>
+            No reviews yet. Be the first!
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if current_user.is_authenticated %}
+      <div class="info-card">
+        <div class="info-card-header">
+          <i class="fas fa-pen"></i>
+          <h3>Leave a Review</h3>
+        </div>
+        <div class="info-card-body">
+          <form method="POST" action="{{ url_for('submit_feedback') }}" data-validate>
+            <input type="hidden" name="lawyer_id" value="{{ lawyer.id }}"/>
+            <div class="form-group">
+              <label>Your Rating</label>
+              <div class="star-rating">
+                {% for i in [5,4,3,2,1] %}
+                <input type="radio" name="rating" id="star{{ i }}" value="{{ i }}" {% if i==5 %}required{% endif %}/>
+                <label for="star{{ i }}" title="{{ i }} star{% if i!=1 %}s{% endif %}"><i class="fas fa-star"></i></label>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Comment (optional)</label>
+              <textarea name="comment" class="form-control" placeholder="Share your experience…" rows="3"></textarea>
+            </div>
+            <button type="submit" class="btn btn-gold"><i class="fas fa-paper-plane"></i> Submit Review</button>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div>
+      <div class="info-card" style="margin-bottom:1.5rem;">
+        <div class="info-card-header">
+          <i class="fas fa-address-card"></i>
+          <h3>Contact Details</h3>
+        </div>
+        <div class="info-card-body" style="display:flex;flex-direction:column;gap:0.85rem;">
+          {% if lawyer.phone %}
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--gold-pale);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:0.9rem;flex-shrink:0;">
+              <i class="fas fa-phone"></i>
+            </div>
+            <div>
+              <div style="font-size:0.75rem;color:var(--gray-600);">Phone</div>
+              <div style="font-weight:600;color:var(--navy);font-size:0.9rem;">{{ lawyer.phone }}</div>
+            </div>
+          </div>
+          {% endif %}
+          {% if lawyer.email %}
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--gold-pale);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:0.9rem;flex-shrink:0;">
+              <i class="fas fa-envelope"></i>
+            </div>
+            <div>
+              <div style="font-size:0.75rem;color:var(--gray-600);">Email</div>
+              <div style="font-weight:600;color:var(--navy);font-size:0.88rem;word-break:break-all;">{{ lawyer.email }}</div>
+            </div>
+          </div>
+          {% endif %}
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--gold-pale);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:0.9rem;flex-shrink:0;">
+              <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <div>
+              <div style="font-size:0.75rem;color:var(--gray-600);">Location</div>
+              <div style="font-weight:600;color:var(--navy);font-size:0.9rem;">{{ lawyer.location }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card" style="margin-bottom:1.5rem;">
+        <div class="info-card-header">
+          <i class="fas fa-rupee-sign"></i>
+          <h3>Fee Structure</h3>
+        </div>
+        <div class="info-card-body" style="text-align:center;">
+          <div style="font-family:var(--font-serif);font-size:2.5rem;color:var(--gold);font-weight:700;">
+            ₹{{ "{:,}".format(lawyer.fees) }}
+          </div>
+          <div style="font-size:0.82rem;color:var(--gray-600);margin-bottom:1rem;">Per Hour Consultation</div>
+          <div style="font-size:0.8rem;color:var(--gray-500);padding:0.75rem;background:var(--gray-100);border-radius:var(--radius-sm);">
+            <i class="fas fa-info-circle" style="color:var(--gold);"></i>
+            Initial consultation fees may vary. Contact directly to confirm.
+          </div>
+        </div>
+      </div>
+
+      {% if current_user.is_authenticated %}
+      <a href="{{ url_for('recommend') }}" class="btn btn-gold" style="width:100%;justify-content:center;margin-bottom:0.75rem;">
+        <i class="fas fa-search"></i> Get AI Match for My Case
+      </a>
+      {% else %}
+      <a href="{{ url_for('login') }}" class="btn btn-gold" style="width:100%;justify-content:center;margin-bottom:0.75rem;">
+        <i class="fas fa-sign-in-alt"></i> Login to Get Recommendations
+      </a>
+      {% endif %}
+      <a href="{{ url_for('lawyers') }}" class="btn btn-outline" style="width:100%;justify-content:center;">
+        <i class="fas fa-arrow-left"></i> Back to Lawyers
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

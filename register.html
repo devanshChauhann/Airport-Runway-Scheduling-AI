@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Register – LexAI{% endblock %}
+{% block content %}
+<div class="form-page">
+  <div class="form-card fade-in" style="max-width:540px;">
+    <div class="form-card-header">
+      <div class="form-logo">Lex<span>AI</span></div>
+      <p>Smart Lawyer Recommendation System</p>
+      <h2>Create Account</h2>
+    </div>
+    <div class="form-body">
+      <form method="POST" data-validate>
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Username</label>
+          <input type="text" name="username" class="form-control" placeholder="Choose a username" required minlength="3"/>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-envelope"></i> Email Address</label>
+          <input type="email" name="email" class="form-control" placeholder="your@email.com" required/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label><i class="fas fa-lock"></i> Password</label>
+            <input type="password" name="password" class="form-control" placeholder="Min. 6 characters" required minlength="6"/>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-lock"></i> Confirm</label>
+            <input type="password" name="confirm_password" class="form-control" placeholder="Repeat password" required/>
+          </div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:0.85rem 1rem;margin-bottom:1.25rem;font-size:0.83rem;color:var(--gray-600);">
+          <i class="fas fa-shield-alt" style="color:var(--gold);"></i>
+          Your data is encrypted and never shared with third parties.
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center;">
+          <i class="fas fa-user-plus"></i> Create My Account
+        </button>
+      </form>
+      <div class="form-footer" style="margin-top:1.25rem;">
+        Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

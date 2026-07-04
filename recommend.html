@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Get Recommendation – LexAI{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="breadcrumb">
+    <a href="{{ url_for('index') }}">Home</a><span>›</span>
+    <a href="{{ url_for('dashboard') }}">Dashboard</a><span>›</span>
+    Recommendation
+  </div>
+  <h1>AI <span>Recommendation</span></h1>
+  <p>Describe your legal situation and our engine will find your best matches</p>
+</div>
+
+<div class="recommend-layout">
+
+
+  <div class="recommend-form-card">
+    <div class="recommend-form-header">
+      <h2><i class="fas fa-robot" style="color:var(--gold);margin-right:0.5rem;"></i> Tell Us About Your Case</h2>
+      <p>All fields help our ML engine find the most relevant lawyers for you</p>
+    </div>
+    <div class="recommend-form-body">
+      <form method="POST" data-validate>
+        <div class="form-row">
+          <div class="form-group">
+            <label><i class="fas fa-gavel"></i> Case Type</label>
+            <select name="case_type" class="form-control" required>
+              <option value="">Select practice area…</option>
+              {% for spec in specializations %}
+              <option value="{{ spec }}">{{ spec }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-exclamation-triangle"></i> Urgency</label>
+            <select name="urgency" class="form-control">
+              <option value="normal">Normal – Within a few weeks</option>
+              <option value="urgent">Urgent – ASAP</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fas fa-file-alt"></i> Describe Your Case</label>
+          <textarea name="description" class="form-control" rows="5" required
+            placeholder="Please describe your legal situation in as much detail as possible. Include key facts, dates, parties involved, and what outcome you are seeking…"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label><i class="fas fa-rupee-sign"></i> Your Budget (₹/hr)</label>
+            <input type="number" name="budget" class="form-control" placeholder="e.g. 5000" min="500" max="50000" required/>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-map-marker-alt"></i> Preferred Location</label>
+            <select name="location_pref" class="form-control" required>
+              <option value="">Select city…</option>
+              {% for city in ['Delhi','Mumbai','Bangalore','Chennai','Hyderabad','Pune','Gurgaon','Noida','Kolkata','Ahmedabad','Any Location'] %}
+              <option value="{{ city }}">{{ city }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div style="background:var(--gray-100);border-radius:var(--radius-md);padding:1rem 1.25rem;margin-bottom:1.5rem;display:flex;gap:0.75rem;align-items:flex-start;">
+          <i class="fas fa-shield-alt" style="color:var(--gold);margin-top:2px;"></i>
+          <p style="font-size:0.83rem;color:var(--gray-600);margin:0;">
+            Your case details are confidential and used only to generate lawyer recommendations.
+            We do not share personal information with lawyers without your consent.
+          </p>
+        </div>
+
+        <button type="submit" class="btn btn-gold btn-lg" style="width:100%;justify-content:center;">
+          <i class="fas fa-magic"></i> Generate AI Recommendations
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <div class="sidebar-card" style="margin-bottom:1.5rem;">
+      <div class="sidebar-card-header">
+        <h3><i class="fas fa-lightbulb" style="color:var(--gold);margin-right:0.5rem;"></i> Tips for Better Results</h3>
+      </div>
+      <div class="sidebar-card-body">
+        <div class="sidebar-tip">
+          <i class="fas fa-check-circle"></i>
+          <p>Be specific about your case type — Criminal, Family, Corporate etc.</p>
+        </div>
+        <div class="sidebar-tip">
+          <i class="fas fa-check-circle"></i>
+          <p>Mention key facts: dates, parties involved, documents at stake.</p>
+        </div>
+        <div class="sidebar-tip">
+          <i class="fas fa-check-circle"></i>
+          <p>Set a realistic budget — our engine scores fee affordability too.</p>
+        </div>
+        <div class="sidebar-tip">
+          <i class="fas fa-check-circle"></i>
+          <p>Location preference helps match lawyers available near you.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="sidebar-card-header">
+        <h3><i class="fas fa-brain" style="color:var(--gold);margin-right:0.5rem;"></i> How Scoring Works</h3>
+      </div>
+      <div class="sidebar-card-body">
+        {% for label, pct in [('Specialisation Match','30%'),('Client Rating','25%'),('Win Rate','20%'),('Experience','15%'),('Fee Fit','10%')] %}
+        <div style="margin-bottom:0.85rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--gray-700);margin-bottom:0.3rem;">
+            <span>{{ label }}</span><span style="font-weight:700;color:var(--navy);">{{ pct }}</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" data-pct="{{ pct[:-1] }}" style="width:0;transition:width 1.2s ease;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
